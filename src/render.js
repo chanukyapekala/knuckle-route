@@ -3,7 +3,7 @@
   const { SEG, ROAD, clamp, lerp, mix } = KR, H = 540, K = 480, DRAW = 230, HZ = .45;
   const cv = document.getElementById('c'), g = cv.getContext('2d'); let W = 960, cols, hills, stars, flakes = [];
   const FONT = '"DIN Condensed","DIN Alternate","Avenir Next Condensed","Bahnschrift","Arial Narrow","Roboto Condensed",Arial,sans-serif';
-  const fit = () => { const a = clamp(innerWidth / innerHeight, 1, 2.4), d = Math.min(2, devicePixelRatio || 1); W = Math.round(H * a); const h = Math.min(1080, innerHeight * d), k = h / H; cv.width = W * k; cv.height = h; g.setTransform(k, 0, 0, k, 0, 0); };
+  const fit = () => { const a = clamp(innerWidth / innerHeight, 1, 2.4), d = Math.min(1.5, devicePixelRatio || 1); W = Math.round(H * a); const h = Math.min(810, innerHeight * d), k = h / H; cv.width = W * k; cv.height = h; g.setTransform(k, 0, 0, k, 0, 0); };
   addEventListener('resize', fit); fit();
   KR.onStage = st => {
     const P = st.pal; cols = [];

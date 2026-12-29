@@ -46,15 +46,17 @@
     show(`<section class="sign small"><h2>${head}</h2><dl><dt>Place</dt><dd>${fin ? G.place + ' of 10' : 'Did not finish'}</dd><dt>Prize</dt><dd>${prize} €</dd><dt>Takedowns</dt><dd>${G.kos} (${ko} €)</dd><dt>${G.state === 'busted' ? 'Fine and repairs' : 'Repairs'}</dt><dd>−${cost} €</dd><dt>Cash</dt><dd><b>${save.cash} €</b></dd></dl>
       <p>${won ? 'Season ' + save.season + ' is open; the same roads, faster riders.' : ok ? KR.STAGES[G.idx + 1].name + ' is open.' : 'You need the top ' + KR.QUALIFY + ' to open the next road.'}</p><nav>${ok && !last ? '<button class="first go" data-a="next">Next road</button>' : ''}<button class="${ok ? '' : 'first go'}" data-a="again">Race again</button><button data-a="g">Garage</button><button data-a="s">Roads</button></nav></section>`, { next: () => race(G.idx + 1), again: () => race(G.idx), g: () => garage(stages), s: stages }, stages);
   };
-  let last = 0, acc = 0, edge = null;
+  let last = 0, acc = 0, edge = null, dirty = true;
+  addEventListener('resize', () => { dirty = true; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'race') pause(); KR.audio.sleep(document.hidden); last = 0; dirty = true; });
   const frame = t => {
     requestAnimationFrame(frame); acc += Math.min(.1, (t - last) / 1000 || 0); last = t;
     if (mode !== 'pause' && KR.G) while (acc >= 1 / 60) {
-      acc -= 1 / 60; const G = KR.G, inp = mode === 'race' ? input() : KR.autopilot(); if (mode === 'pause') break;
+      acc -= 1 / 60; dirty = true; const G = KR.G, inp = mode === 'race' ? input() : KR.autopilot(); if (mode === 'pause') break;
       KR.step(inp); if (mode === 'race') { KR.audio.engine(G.player.crash ? 0 : G.player.v, inp.gas, G.state === 'race' && !G.player.crash, G.player.boost > 0); if (G.endT > 3) { results(); break; } }
       else if (G.demo && G.endT > 2) KR.startRace(G.idx, save, true);
     } else acc = 0;
-    KR.render();
+    if (dirty) { dirty = false; KR.render(); }
   };
   KR.ui = { get mode() { return mode; }, race, title, stages, garage, get save() { return save; } };
   title(); requestAnimationFrame(frame);
