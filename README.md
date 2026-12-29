@@ -30,3 +30,7 @@ Progress is saved in the browser. `index.html` and the `dist` file may keep sepa
 The bends of the five city stages follow the real roads (Mannerheimintie, Länsiväylä, Kehä I, Kehä III, Hervannan valtaväylä). `tools/fetch_routes.py` downloaded them once from OpenStreetMap and baked them into `src/routes.js`; the game itself stays offline. Traffic, scenery and hills are simulated.
 
 Map data © OpenStreetMap contributors, available under the Open Database Licence (ODbL).
+
+## Mac app
+
+`tools/mac_app.sh` builds `Knuckle Route.app`, a native window around the game with its own icon, and installs it in `~/Applications` and on the Desktop. Quit the app first, then run it again after any change to refresh both copies. Pass folders to install elsewhere: `tools/mac_app.sh ~/Games`. It needs only the Xcode command line tools.
