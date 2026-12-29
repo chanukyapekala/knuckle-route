@@ -26,7 +26,7 @@ with sync_playwright() as p:
     page.goto(game)
     page.wait_for_timeout(800)
     for up in (0, 2):
-        for i in range(5):
+        for i in range(page.evaluate("KR.STAGES.length")):
             r = page.evaluate(SIM, [i, up])
             print(f"upgrades={up}", r)
             assert r["state"] in ("finish", "wrecked", "busted"), r

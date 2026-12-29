@@ -14,7 +14,16 @@ KR.buildTrack = st => {
     }
   };
   add(20, 60, 20, 0, 0);
-  while (segs.length < st.segs) {
+  if (st.route) {
+    // Real road: turn rate (mrad per metre, one segment per metre) to curve units; ~50 m radius bends give ~4.5.
+    const t = KR.ROUTES[st.route].turn, n = Math.min(t.length, st.segs);
+    for (let i = 0; i < n; i += 40) {
+      let c = 0; for (let j = i; j < i + 40 && j < n; j++) c += t[j]; c = Math.max(-6, Math.min(6, c / 40 * .225));
+      const dy = (y > st.hill ? -1 : y < -st.hill ? 1 : R() < .5 ? -1 : 1) * st.hill * R() * .3;
+      add(0, Math.min(40, n - i), 0, c, dy);
+    }
+  }
+  while (!st.route && segs.length < st.segs) {
     const k = R(), dir = R() < .5 ? -1 : 1, len = 25 + Math.floor(R() * 45), c = dir * (1.2 + R() * (st.curve - 1.2));
     const back = y > st.hill * 2 ? -1 : y < -st.hill ? 1 : (R() < .5 ? -1 : 1);
     const dy = back * st.hill * (.4 + R() * .9);
@@ -27,15 +36,15 @@ KR.buildTrack = st => {
   add(20, 460, 20, 0, 0);
 
   // Scenery. hit = half width of the solid part, in road half widths (0 means decoration)
-  const HIT = { spruce: .07, spruceS: .07, birch: .06, birchA: .06, rock: .16, rockS: .16, cabin: .55, cabinS: .55, tower: .75, lamp: .05, reed: 0, chevron: .08, mooseSign: .04 };
+  const HIT = { spruce: .07, spruceS: .07, birch: .06, birchA: .06, rock: .16, rockS: .16, cabin: .55, cabinS: .55, tower: .75, block: .75, block1: .75, block2: .75, shop: .6, barrier: .04, stop: .12, lamp: .05, reed: 0, chevron: .08, mooseSign: .04 };
   for (let i = 12; i < segs.length; i++) {
     const s = segs[i];
     if (R() < st.density) {
-      const type = st.props[Math.floor(R() * st.props.length)], side = R() < .5 ? -1 : 1;
-      const big = type.startsWith('cabin') || type === 'tower';
+      let type = st.props[Math.floor(R() * st.props.length)]; if (type === 'block') type = ['block', 'block1', 'block2'][Math.floor(R() * 3)]; const side = R() < .5 ? -1 : 1;
+      const big = type.startsWith('cabin') || type === 'tower' || type.startsWith('block') || type === 'shop';
       if (big && i % 6) continue;
-      const near = type === 'lamp' ? 1.18 : big ? 2.6 : 1.35;
-      s.props.push({ type, x: side * (near + (type === 'lamp' ? 0 : R() ** 1.6 * 4)), size: .8 + R() * .5, hit: HIT[type] });
+      const fixed = type === 'lamp' || type === 'barrier' || type === 'stop', near = type === 'lamp' ? 1.18 : type === 'barrier' ? 1.32 : type === 'stop' ? 1.4 : big ? (st.city ? 2.1 : 2.6) : 1.35;
+      s.props.push({ type, x: side * (near + (fixed ? 0 : R() ** 1.6 * (st.city ? 1.5 : 4))), size: .8 + R() * .5, hit: HIT[type] });
     }
     if (Math.abs(s.curve) > 2.4 && i % 9 === 0) s.props.push({ type: 'chevron', x: s.curve > 0 ? -1.22 : 1.22, size: 1, hit: HIT.chevron, flip: s.curve < 0 });
   }

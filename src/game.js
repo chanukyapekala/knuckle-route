@@ -149,7 +149,8 @@
     G.cars = G.cars.filter(c => c.z > p.z - 6000 && c.z < p.z + 60000);
     if (G.t > 2 && G.cars.length < G.st.traffic && Math.random() < .06) {
       const dir = Math.random() < .55 ? -1 : 1, z = p.z + rnd(40000, 52000), x = (dir < 0 ? -1 : 1) * (Math.random() < .5 ? .28 : .74);
-      if (z < G.track.finishZ - 3000 && !G.cars.some(c => Math.abs(c.z - z) < 3500)) { const van = Math.random() < .3; G.cars.push({ kind: 'car', dir, z, x, v: dir < 0 ? rnd(4200, 5600) : rnd(4300, 5800), spr: (van ? 'van' : 'car') + Math.floor(Math.random() * KR.sprites.nCars) + (dir < 0 ? 1 : 0), hw: van ? .2 : .18 }); }
+      if (z < G.track.finishZ - 3000 && !G.cars.some(c => Math.abs(c.z - z) < 3500)) { const k = Math.random(), big = G.st.tram && k < .14 ? 'tram' : G.st.city && k < .26 ? 'bus' : null, van = !big && k < .4, fr = dir < 0 ? 1 : 0;
+        G.cars.push({ kind: 'car', dir, z, x: big === 'tram' ? (dir < 0 ? -.28 : .28) : x, v: (big ? .8 : 1) * (dir < 0 ? rnd(4200, 5600) : rnd(4300, 5800)), spr: big ? big + fr : (van ? 'van' : 'car') + Math.floor(Math.random() * KR.sprites.nCars) + fr, hw: big ? .24 : van ? .2 : .18 }); }
     }
     for (const c of G.cars) {
       c.z += c.v * c.dir * DT;

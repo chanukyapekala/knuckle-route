@@ -26,8 +26,8 @@
   const show = (html, acts, onBack) => { $.innerHTML = html; $.className = 'on'; back = onBack || null; $.querySelectorAll('button').forEach(b => b.onclick = () => { KR.audio.init(); KR.audio.play('ui'); const [a, v] = b.dataset.a.split(':'); (a === 'mute' ? mute : acts[a])(v); }); const f = $.querySelector('button.first:not(:disabled)') || $.querySelector('button:not(:disabled)'); if (f) f.focus(); };
   const sound = () => `<button data-a="mute">${KR.audio.muted ? 'Sound: off' : 'Sound: on'}</button>`;
   const demo = () => { if (!KR.G || !KR.G.demo) KR.startRace(save.unlocked % KR.STAGES.length, save, true); mode = 'menu'; KR.audio.engine(0, 0, false); KR.audio.music(0); };
-  const title = () => { demo(); show(`<div class="gantry"><h1>Knuckle Route</h1><p>Five roads. Ten bikes. No referees.</p></div>
-    <nav><button class="first go" data-a="ride">Ride</button><button data-a="garage">Garage</button><button data-a="help">Controls</button>${sound()}</nav>`, { ride: stages, garage: () => garage(title), help }); };
+  const title = () => { demo(); show(`<div class="gantry"><h1>Knuckle Route</h1><p>Ten roads. Ten bikes. No referees.</p></div>
+    <nav><button class="first go" data-a="ride">Ride</button><button data-a="garage">Garage</button><button data-a="help">Controls</button>${sound()}</nav><p style="position:fixed;bottom:6px;right:10px;margin:0;font-size:12px;opacity:.7">City roads: map data © OpenStreetMap contributors</p>`, { ride: stages, garage: () => garage(title), help }); };
   const help = () => show(`<section class="sign"><h2>Controls</h2><dl>
     <dt>↑ ↓ or W S</dt><dd>Throttle and brake</dd><dt>← → or A D</dt><dd>Steer</dd><dt>Space</dt><dd>Punch or swing; also gets you up faster after a fall</dd><dt>C</dt><dd>Kick; shove rivals into traffic or off the road</dd><dt>Shift</dt><dd>Spend a full Nerve bar on a burst of speed</dd><dt>P or Esc</dt><dd>Pause</dd><dt>M</dt><dd>Sound on or off</dd></dl>
     <p>Nerve fills when you land hits, catch air, or slip past oncoming cars. A yellow ! means a punch is coming; steer away. Finish in the top ${KR.QUALIFY} to open the next road.</p>

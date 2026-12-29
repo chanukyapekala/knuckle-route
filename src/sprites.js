@@ -83,6 +83,43 @@ KR.sprites = (() => {
     for (const x of [.07, .77]) rr(g, front ? '#fffbe0' : '#e0242b', w * x, h * ly, w * .16, h * .09, 5);
     g.fillStyle = '#f5f5f0'; g.fillRect(w * .4, h * (type === 'car' ? .67 : .83), w * .2, h * .06);
   };
+  // City scenery
+  const block = (seed, wall, trim) => (g, w, h) => {
+    const R = KR.rng(seed); g.fillStyle = wall; g.fillRect(0, h * .05, w, h * .95); g.fillStyle = KR.mix(wall, '#000000', .18); g.fillRect(w * .78, h * .05, w * .22, h * .95);
+    g.fillStyle = trim; g.fillRect(0, h * .03, w, h * .03);
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 5; x++) {
+      g.fillStyle = R() < .35 ? '#ffe1a0' : '#4d5b6b'; g.fillRect(w * (.05 + x * .145), h * (.1 + y * .105), w * .09, h * .06);
+      if (x % 2 && y < 7) { g.fillStyle = trim; g.fillRect(w * (.03 + x * .145), h * (.165 + y * .105), w * .13, h * .022); }
+    }
+    g.fillStyle = '#3a3f47'; g.fillRect(w * .32, h * .9, w * .12, h * .1);
+  };
+  const shop = (seed, wall) => (g, w, h) => {
+    const R = KR.rng(seed), neon = ['#ff4f9a', '#4fe3ff', '#ffd23c', '#7cff6b']; g.fillStyle = wall; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 5; x++) { g.fillStyle = '#5c6877'; g.fillRect(w * (.06 + x * .19), h * (.08 + y * .2), w * .1, h * .13); }
+    for (let i = 0; i < 3; i++) {
+      const x = w * (.03 + i * .33), c = neon[Math.floor(R() * neon.length)];
+      g.fillStyle = '#ffe9b8'; g.fillRect(x, h * .55, w * .29, h * .45); g.fillStyle = '#2b2f36'; g.fillRect(x + w * .1, h * .7, w * .09, h * .3);
+      poly(g, c, [[x - w * .01, h * .5], [x + w * .3, h * .5], [x + w * .27, h * .58], [x + w * .02, h * .58]]);
+      g.fillStyle = c; g.fillRect(x + w * .05, h * .43, w * .19, h * .045);
+    }
+  };
+  const barrier = (g, w, h) => {
+    g.fillStyle = '#7f8a86'; g.fillRect(0, h * .1, w, h * .9); g.fillStyle = '#6b7672';
+    for (let i = 0; i < 6; i++) g.fillRect(w * (i / 6), h * .1, w * .012, h * .9);
+    g.fillStyle = '#9fb3a8'; g.fillRect(0, h * .1, w, h * .06); g.fillStyle = '#c8cec9'; g.fillRect(0, h * .86, w, h * .14);
+  };
+  const stop = (g, w, h) => {
+    g.fillStyle = '#8a929c'; g.fillRect(w * .05, h * .1, w * .03, h * .9); g.fillRect(w * .92, h * .1, w * .03, h * .9);
+    g.fillStyle = 'rgba(170,205,225,.45)'; g.fillRect(w * .08, h * .2, w * .84, h * .65); rr(g, '#2e6a8f', 0, h * .04, w, h * .1, 4);
+    rr(g, '#f4f1e4', w * .62, h * .25, w * .26, h * .45, 4); g.fillStyle = '#3aa06a'; g.fillRect(w * .66, h * .3, w * .18, h * .08);
+  };
+  const transit = (body, stripe, front) => (g, w, h) => {
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(w / 2, h * .975, w * .49, h * .025, 0, 0, 7); g.fill();
+    rr(g, body, w * .03, h * .04, w * .94, h * .88, 12); g.fillStyle = stripe; g.fillRect(w * .03, h * .56, w * .94, h * .08);
+    rr(g, front ? '#a9c4d6' : '#26323d', w * .1, h * .12, w * .8, h * .36, 8);
+    for (const x of [.08, .78]) rr(g, front ? '#fffbe0' : '#e0242b', w * x, h * .72, w * .14, h * .06, 4);
+    rr(g, '#2a2e34', w * .05, h * .86, w * .9, h * .06, 4); if (front) { g.fillStyle = '#ffd23c'; g.fillRect(w * .3, h * .05, w * .4, h * .05); }
+  };
   const CARS = ['#c8402f', '#2f6fb0', '#d8d8d2', '#3e7d57', '#e0a526', '#5a5f6b'];
   const build = st => {
     const tint = st.night ? 'rgba(6,12,34,.45)' : null; bank = {};
@@ -92,6 +129,9 @@ KR.sprites = (() => {
     B('rock', 180, 110, 700, rock(0), tint); B('rockS', 180, 110, 700, rock(1), tint);
     B('cabin', 340, 240, 2300, cabin(0), tint); B('cabinS', 340, 240, 2300, cabin(1), tint);
     B('tower', 260, 700, 3000, tower(3)); B('lamp', 200, 460, 900, lamp); B('reed', 120, 90, 500, reed, tint);
+    B('block', 320, 420, 3400, block(5, '#d9c7a5', '#b45f3a'), tint); B('block1', 320, 420, 3400, block(8, '#a9bfc9', '#e9e4d8'), tint); B('block2', 320, 420, 3400, block(13, '#e3d9cf', '#5f7f6a'), tint);
+    B('shop', 340, 260, 2800, shop(4, '#c9b79a'), tint); B('barrier', 260, 110, 1300, barrier, tint); B('stop', 220, 200, 900, stop, tint);
+    for (const fr of [0, 1]) { B('tram' + fr, 240, 300, 1000, transit('#2f8f6f', '#f2eddc', fr), tint); B('bus' + fr, 240, 300, 1000, transit('#2c6fb3', '#e9eef2', fr), tint); }
     B('chevron', 150, 160, 420, chevron); B('mooseSign', 130, 230, 360, mooseSign);
     B('moose0', 260, 260, 900, (g, w, h) => mooseShape(g, w, h, 1), tint); B('moose1', 260, 260, 900, (g, w, h) => mooseShape(g, w, h, -1), tint);
     CARS.forEach((c, i) => { for (const fr of [0, 1]) { B('car' + i + fr, 220, 160, 760, vehicle('car', c, fr), tint); B('van' + i + fr, 220, 270, 860, vehicle('van', c, fr), tint); } });
