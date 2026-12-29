@@ -22,6 +22,27 @@ KR.STAGES = [
     segs: 6200, seed: 83, curve: 4.8, hill: 1300, pace: 11000, traffic: 11, moose: 0, patrol: true, grip: 1, night: true,
     props: ['tower', 'tower', 'lamp', 'lamp', 'spruce'], density: 0.6,
     pal: { sky: ['#050a1c', '#10264a', '#3a4a6e'], sun: null, sunX: .5, hills: ['#1b2c4c', '#13213b', '#0c1629'], grass: ['#1f2f33', '#1b2a2e'], road: ['#3a3f4c', '#363b47'], shoulder: '#58554f', line: '#ffe28a', fog: '#15223d' } },
+  // City stages: bends follow the real road (src/routes.js, from OpenStreetMap). Traffic is simulated.
+  { name: 'Mannerheimintie', road: 'Helsinki centre', blurb: 'Trams, buses and shop lights. Mind the rails.',
+    route: 'mannerheimintie', segs: 6500, seed: 101, hill: 500, pace: 9400, traffic: 12, moose: 0, patrol: true, grip: 1, tram: true, city: true,
+    props: ['block', 'block', 'shop', 'shop', 'lamp', 'stop', 'birch'], density: 0.9,
+    pal: { sky: ['#6f93bd', '#c9d6e0', '#f1e6cf'], sun: '#fffbe8', sunX: .3, hills: ['#a7b3bf', '#8d99a6', '#76828f'], grass: ['#8c8a84', '#85837d'], road: ['#55585f', '#50535a'], shoulder: '#b8b2a6', line: '#f6f4ea', fog: '#dfe3e6' } },
+  { name: 'Länsiväylä', road: 'Espoo, west motorway', blurb: 'Sea on both sides, sunset in your eyes.',
+    route: 'lansivayla', segs: 6500, seed: 113, hill: 700, pace: 10200, traffic: 11, moose: 0, patrol: true, grip: 1, city: true, water: true,
+    props: ['barrier', 'barrier', 'block', 'birch', 'reed', 'lamp'], density: 0.7,
+    pal: { sky: ['#3d4f86', '#e4826b', '#ffd59a'], sun: '#ffe2a3', sunX: .62, hills: ['#7a6f95', '#5b5a80', '#3f4566'], grass: ['#3b6e8a', '#376782'], road: ['#4e4f57', '#494a52'], shoulder: '#9a8f83', line: '#fff1cf', fog: '#f1a98a' } },
+  { name: 'Kehä I', road: 'Ring I, rush hour', blurb: 'Bumper to bumper and every lane is yours.',
+    route: 'kehaI', segs: 6500, seed: 127, hill: 900, pace: 10600, traffic: 15, moose: 0, patrol: true, grip: 1, city: true,
+    props: ['barrier', 'barrier', 'block', 'lamp', 'spruce', 'birch'], density: 0.75,
+    pal: { sky: ['#4a5d82', '#b9a7b0', '#f0c9a0'], sun: '#ffe9c4', sunX: .8, hills: ['#6f7e8c', '#58697a', '#435566'], grass: ['#5d7349', '#576c44'], road: ['#4d5058', '#484b53'], shoulder: '#9d998e', line: '#f6f4ea', fog: '#d8c3b4' } },
+  { name: 'Kehä III', road: 'Vantaa, past the airport', blurb: 'Night freight, landing lights, the patrol on every ramp.',
+    route: 'kehaIII', segs: 6500, seed: 139, hill: 800, pace: 11200, traffic: 13, moose: 1, patrol: true, grip: 1, city: true, night: true,
+    props: ['barrier', 'tower', 'lamp', 'lamp', 'spruce'], density: 0.7,
+    pal: { sky: ['#040816', '#13234a', '#4b3f6a'], sun: null, sunX: .5, hills: ['#1a2746', '#121d36', '#0b1427'], grass: ['#1c2a2c', '#192628'], road: ['#383d49', '#343944'], shoulder: '#55524c', line: '#ffe28a', fog: '#1a2343' } },
+  { name: 'Hervannan valtaväylä', road: 'Tampere, first snow', blurb: 'Students, slush and a long fast road south.',
+    route: 'tampere', segs: 6500, seed: 151, hill: 1100, pace: 11600, traffic: 12, moose: 2, patrol: true, grip: .86, city: true, snow: true,
+    props: ['block', 'block', 'spruceS', 'lamp', 'stop'], density: 0.75,
+    pal: { sky: ['#8aa4bd', '#c7d3dc', '#eef0ee'], sun: '#ffffff', sunX: .55, hills: ['#c0cdd8', '#a2b3c2', '#8597a8'], grass: ['#e8eef1', '#dde5ea'], road: ['#666d77', '#616872'], shoulder: '#c9d1d6', line: '#ffd23c', fog: '#dde5ea' } },
 ];
 
 KR.RIVALS = [
