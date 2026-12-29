@@ -80,6 +80,7 @@ KR.audio = (() => {
       eng.wg.gain.setTargetAtTime(on ? Math.min(.14, v / 90000) : 0, t, .1);
     },
     music: seed => { clearInterval(timer); pat = seed ? makePattern(seed) : null; step = 0; if (pat && ac) { nextT = ac.currentTime + .1; timer = setInterval(tick, 40); } },
+    sleep: on => { if (!ac) return; clearInterval(timer); if (on) ac.suspend(); else { ac.resume(); if (pat) { nextT = ac.currentTime + .1; timer = setInterval(tick, 40); } } },
     toggle: () => { muted = !muted; if (master) master.gain.value = muted ? 0 : .5; return muted; },
     get muted() { return muted; },
   };

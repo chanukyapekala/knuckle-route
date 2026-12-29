@@ -243,6 +243,7 @@ KR.audio = (() => {
       eng.wg.gain.setTargetAtTime(on ? Math.min(.14, v / 90000) : 0, t, .1);
     },
     music: seed => { clearInterval(timer); pat = seed ? makePattern(seed) : null; step = 0; if (pat && ac) { nextT = ac.currentTime + .1; timer = setInterval(tick, 40); } },
+    sleep: on => { if (!ac) return; clearInterval(timer); if (on) ac.suspend(); else { ac.resume(); if (pat) { nextT = ac.currentTime + .1; timer = setInterval(tick, 40); } } },
     toggle: () => { muted = !muted; if (master) master.gain.value = muted ? 0 : .5; return muted; },
     get muted() { return muted; },
   };
@@ -624,7 +625,7 @@ KR.sprites = (() => {
   const { SEG, ROAD, clamp, lerp, mix } = KR, H = 540, K = 480, DRAW = 230, HZ = .45;
   const cv = document.getElementById('c'), g = cv.getContext('2d'); let W = 960, cols, hills, stars, flakes = [];
   const FONT = '"DIN Condensed","DIN Alternate","Avenir Next Condensed","Bahnschrift","Arial Narrow","Roboto Condensed",Arial,sans-serif';
-  const fit = () => { const a = clamp(innerWidth / innerHeight, 1, 2.4), d = Math.min(2, devicePixelRatio || 1); W = Math.round(H * a); const h = Math.min(1080, innerHeight * d), k = h / H; cv.width = W * k; cv.height = h; g.setTransform(k, 0, 0, k, 0, 0); };
+  const fit = () => { const a = clamp(innerWidth / innerHeight, 1, 2.4), d = Math.min(1.5, devicePixelRatio || 1); W = Math.round(H * a); const h = Math.min(810, innerHeight * d), k = h / H; cv.width = W * k; cv.height = h; g.setTransform(k, 0, 0, k, 0, 0); };
   addEventListener('resize', fit); fit();
   KR.onStage = st => {
     const P = st.pal; cols = [];
@@ -780,15 +781,17 @@ KR.sprites = (() => {
     show(`<section class="sign small"><h2>${head}</h2><dl><dt>Place</dt><dd>${fin ? G.place + ' of 10' : 'Did not finish'}</dd><dt>Prize</dt><dd>${prize} €</dd><dt>Takedowns</dt><dd>${G.kos} (${ko} €)</dd><dt>${G.state === 'busted' ? 'Fine and repairs' : 'Repairs'}</dt><dd>−${cost} €</dd><dt>Cash</dt><dd><b>${save.cash} €</b></dd></dl>
       <p>${won ? 'Season ' + save.season + ' is open; the same roads, faster riders.' : ok ? KR.STAGES[G.idx + 1].name + ' is open.' : 'You need the top ' + KR.QUALIFY + ' to open the next road.'}</p><nav>${ok && !last ? '<button class="first go" data-a="next">Next road</button>' : ''}<button class="${ok ? '' : 'first go'}" data-a="again">Race again</button><button data-a="g">Garage</button><button data-a="s">Roads</button></nav></section>`, { next: () => race(G.idx + 1), again: () => race(G.idx), g: () => garage(stages), s: stages }, stages);
   };
-  let last = 0, acc = 0, edge = null;
+  let last = 0, acc = 0, edge = null, dirty = true;
+  addEventListener('resize', () => { dirty = true; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'race') pause(); KR.audio.sleep(document.hidden); last = 0; dirty = true; });
   const frame = t => {
     requestAnimationFrame(frame); acc += Math.min(.1, (t - last) / 1000 || 0); last = t;
     if (mode !== 'pause' && KR.G) while (acc >= 1 / 60) {
-      acc -= 1 / 60; const G = KR.G, inp = mode === 'race' ? input() : KR.autopilot(); if (mode === 'pause') break;
+      acc -= 1 / 60; dirty = true; const G = KR.G, inp = mode === 'race' ? input() : KR.autopilot(); if (mode === 'pause') break;
       KR.step(inp); if (mode === 'race') { KR.audio.engine(G.player.crash ? 0 : G.player.v, inp.gas, G.state === 'race' && !G.player.crash, G.player.boost > 0); if (G.endT > 3) { results(); break; } }
       else if (G.demo && G.endT > 2) KR.startRace(G.idx, save, true);
     } else acc = 0;
-    KR.render();
+    if (dirty) { dirty = false; KR.render(); }
   };
   KR.ui = { get mode() { return mode; }, race, title, stages, garage, get save() { return save; } };
   title(); requestAnimationFrame(frame);
