@@ -25,6 +25,10 @@ Progress is saved in the browser. `index.html` and the `dist` file may keep sepa
     python3 build.py                 # rebuild dist/knuckle-route.html
     python3 test/smoke.py            # race every stage on autopilot (needs playwright)
 
+## Free ride: Helsinki
+
+Ride anywhere in central Helsinki (about 2.8 × 2.5 km, from Kamppi to Katajanokka and Kaivopuisto) in 3D. The buildings, their heights, the streets, tram lines, parks and the shoreline come from OpenStreetMap; `tools/fetch_city.py` baked them into `src/city_data.js` once, so it stays offline. Traffic drives the real street network. Esc opens the menu, N switches day and night. Needs WebGL 2.
+
 ## City roads
 
 The bends of the five city stages follow the real roads (Mannerheimintie, Länsiväylä, Kehä I, Kehä III, Hervannan valtaväylä). `tools/fetch_routes.py` downloaded them once from OpenStreetMap and baked them into `src/routes.js`; the game itself stays offline. Traffic, scenery and hills are simulated.
