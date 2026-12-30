@@ -18,7 +18,7 @@ SIM = """([i, up]) => {
   return {stage: G.st.name, state: G.state, place: G.place, secs: Math.round(steps / 60), falls, kos: G.kos, hp: Math.round(G.player.hp), bike: Math.round(G.player.bike), air: Math.round(air)};
 }"""
 with sync_playwright() as p:
-    page = p.chromium.launch().new_page(viewport={"width": 1280, "height": 720})
+    page = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]).new_page(viewport={"width": 1280, "height": 720})
     errors, requests = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -30,6 +30,16 @@ with sync_playwright() as p:
             r = page.evaluate(SIM, [i, up])
             print(f"upgrades={up}", r)
             assert r["state"] in ("finish", "wrecked", "busted"), r
+    # Free ride: build the 3D city, ride for 20 s along Mannerheimintie, draw a few frames
+    assert page.evaluate("KR.city.init()"), "WebGL 2 unavailable"
+    page.evaluate("KR.city.start(); KR.city.show(true)")
+    r = page.evaluate("""() => { for (let i = 0; i < 60 * 20; i++) { KR.city.step({gas: 1, brake: 0, steer: 0, boostHeld: 0}); if (i % 300 === 0) KR.city.render(); }
+      const s = KR.city.state; if (!isFinite(s.x + s.n + s.v + s.h)) throw Error('NaN city state');
+      return {street: s.street, km: +s.km.toFixed(2), kmh: Math.round(s.v * 3.6), bumps: s.bumps, splash: s.splash, cars: s.cars.length, ...KR.city.stats()}; }""")
+    print("free ride", r)
+    assert r["cars"] > 20 and r["km"] > .1, r
+    if shots:
+        page.screenshot(path=str(shots / "free-ride.png"))
     assert not errors, errors
     assert not requests, requests
     print("OK: no errors, no network requests")
