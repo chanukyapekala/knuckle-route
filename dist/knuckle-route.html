@@ -1328,12 +1328,23 @@ KR.city = (() => {
     { look: () => editor(profile), hist: () => drives(0), sw: riders, b: title }, title);
   };
   const chip = L => `<i class="chip">${[L.helmet, L.jacket, L.bike].map(c => `<b style="background:${c}"></b>`).join('')}</i>`;
+  // One button per rider; em says what the right column shows for each
+  const riderList = em => `<ol>${db.riders.map(r => `<li><button class="${r === save ? 'first' : ''}" data-a="pick:${r.id}">${chip(r.look)}<span><strong>${esc(r.name)}</strong><small>Season ${r.season} · ${r.cash} € · ${r.stats.races + r.stats.rides} drives</small></span><em>${em(r)}</em></button></li>`).join('')}</ol>`;
+  const full = () => db.riders.length >= KR.MAX_RIDERS;
+  const pickRider = (id, then) => { save = db.riders.find(r => r.id === id) || save; store(); KR.G = null; then(); };
+  const addRider = then => { if (full()) return; save = norm({ name: 'Rider ' + (db.riders.length + 1), look: randomLook() }); db.riders.push(save); store(); KR.G = null; editor(then, true); };
+  // At launch, with two or more riders: pick who is riding. The last rider is preselected, so Enter goes straight on.
+  const who = () => {
+    demo(); const last = r => r.history[0] ? 'Last drive ' + new Date(r.history[0].at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : 'No drives yet';
+    show(`<section class="sign"><header><h2>Who's riding?</h2></header>${riderList(last)}
+      <nav class="row"><button data-a="add" ${full() ? 'disabled' : ''}>New rider</button></nav></section>`,
+    { pick: id => pickRider(id, title), add: () => addRider(title) }, title);
+  };
   const riders = () => {
-    demo(); const full = db.riders.length >= KR.MAX_RIDERS;
-    show(`<section class="sign"><header><h2>Riders</h2><b>${db.riders.length} of ${KR.MAX_RIDERS}</b></header><ol>${db.riders.map(r => `<li><button class="${r === save ? 'first' : ''}" data-a="pick:${r.id}">${chip(r.look)}<span><strong>${esc(r.name)}</strong><small>Season ${r.season} · ${r.cash} € · ${r.stats.races + r.stats.rides} drives</small></span><em>${r === save ? 'Riding' : ''}</em></button></li>`).join('')}</ol>
-      <nav class="row"><button data-a="add" ${full ? 'disabled' : ''}>New rider</button><button data-a="del" ${db.riders.length < 2 ? 'disabled' : ''}>Delete ${esc(save.name)}</button><button data-a="b">Back</button></nav></section>`,
-    { pick: id => { save = db.riders.find(r => r.id === id) || save; store(); KR.G = null; profile(); },
-      add: () => { if (full) return; save = norm({ name: 'Rider ' + (db.riders.length + 1), look: randomLook() }); db.riders.push(save); store(); KR.G = null; editor(profile, true); },
+    demo();
+    show(`<section class="sign"><header><h2>Riders</h2><b>${db.riders.length} of ${KR.MAX_RIDERS}</b></header>${riderList(r => r === save ? 'Riding' : '')}
+      <nav class="row"><button data-a="add" ${full() ? 'disabled' : ''}>New rider</button><button data-a="del" ${db.riders.length < 2 ? 'disabled' : ''}>Delete ${esc(save.name)}</button><button data-a="b">Back</button></nav></section>`,
+    { pick: id => pickRider(id, profile), add: () => addRider(profile),
       del: () => show(`<section class="sign small"><h2>Delete ${esc(save.name)}?</h2><p>Their cash, upgrades, open roads and all ${save.stats.races + save.stats.rides} drives go with them. This cannot be undone.</p>
         <nav><button class="first" data-a="keep">Keep ${esc(save.name)}</button><button data-a="del">Delete</button></nav></section>`,
         { keep: riders, del: () => { db.riders = db.riders.filter(r => r !== save); save = db.riders[0]; store(); KR.G = null; riders(); } }, riders),
@@ -1424,8 +1435,8 @@ KR.city = (() => {
     } else acc = 0;
     if (dirty) { dirty = false; KR.render(); }
   };
-  KR.ui = { get mode() { return mode; }, race, title, stages, garage, profile, riders, drives, get save() { return save; }, get profiles() { return db.riders; } };
-  title(); requestAnimationFrame(frame);
+  KR.ui = { get mode() { return mode; }, race, title, stages, garage, profile, riders, drives, who, get save() { return save; }, get profiles() { return db.riders; } };
+  db.riders.length > 1 ? who() : title(); requestAnimationFrame(frame);
 })();
 </script>
 </body>

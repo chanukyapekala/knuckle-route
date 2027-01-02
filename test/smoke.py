@@ -32,6 +32,7 @@ with sync_playwright() as p:
     r = page.evaluate("({name: KR.ui.save.name, cash: KR.ui.save.cash, engine: KR.ui.save.up.engine, riders: KR.ui.profiles.length})")
     print("migrated", r)
     assert r == {"name": "Rider", "cash": 1234, "engine": 2, "riders": 1}, r
+    assert page.locator("[data-a=ride]").count() == 1, "one rider should start on the title screen"
     for up in (0, 2):
         for i in range(page.evaluate("KR.STAGES.length")):
             r = page.evaluate(SIM, [i, up])
@@ -91,8 +92,12 @@ with sync_playwright() as p:
     # Riders and their history survive a reload; switching and deleting riders works
     page.reload()
     page.wait_for_timeout(800)
-    r = page.evaluate("({name: KR.ui.save.name, n: KR.ui.save.history.length, riders: KR.ui.profiles.map(p => p.name)})")
-    assert r == {"name": "Mika Swan", "n": 2, "riders": ["Rider", "Mika Swan"]}, r
+    r = page.evaluate("({name: KR.ui.save.name, n: KR.ui.save.history.length, riders: KR.ui.profiles.map(p => p.name), head: document.querySelector('#ui h2').textContent})")
+    assert r == {"name": "Mika Swan", "n": 2, "riders": ["Rider", "Mika Swan"], "head": "Who's riding?"}, r
+    if shots:
+        page.screenshot(path=str(shots / "whos-riding.png"))
+    page.keyboard.press("Enter")  # the last rider is preselected
+    assert page.evaluate("KR.ui.save.name") == "Mika Swan" and page.locator("[data-a=ride]").count() == 1
     for a in ("rider", "sw", "del", "del"):
         page.click(f"[data-a={a}]")
     r = page.evaluate("({name: KR.ui.save.name, cash: KR.ui.save.cash, riders: KR.ui.profiles.length})")
