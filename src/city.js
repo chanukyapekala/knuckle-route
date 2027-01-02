@@ -124,14 +124,30 @@ KR.city = (() => {
       [[0, 0, 1], [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]], [[0, 0, -1], [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]]]];
     for (const [nrm, q] of F) { const s = q.map(([x, y, z]) => { m.v.push(x, y, z, ...nrm, ...c, 0, 0, 9); return m.n++; }); m.i.push(s[0], s[1], s[2], s[0], s[2], s[3]); }
   };
-  const buildModels = () => {
-    const bike = mesh(), dk = hex('#16181d'), tyre = hex('#0d0e10'), red = hex('#c8402f'), skin = hex('#e2b48c'), jacket = hex('#2f6fb0'), helm = hex('#f2f2ee');
+  // The player's bike and rider, in the colours and designs of the rider profile (KR.LOOKS).
+  let bikeKey = '';
+  const setLook = L => {
+    const key = JSON.stringify(L); if (key === bikeKey) return; bikeKey = key;
+    const bike = mesh(), dk = hex('#16181d'), tyre = hex('#0d0e10'), body = hex(L.bike), jacket = hex(L.jacket), helm = hex(L.helmet), trim = hex(L.trim || L.jacket);
     box(bike, .55, 0, -.06, 1.05, .5, .06, tyre); box(bike, -.95, 0, -.07, -.45, .5, .07, tyre);
-    box(bike, -.6, .38, -.16, .75, .72, .16, red); box(bike, .55, .6, -.3, .7, .66, .3, dk); box(bike, -.75, .7, -.15, .05, .82, .15, dk);
+    box(bike, -.6, .38, -.16, .75, .72, .16, body); box(bike, .55, .6, -.3, .7, .66, .3, dk); box(bike, -.75, .7, -.15, .05, .82, .15, dk);
     box(bike, -.45, .82, -.2, .15, 1.45, .2, jacket); box(bike, .05, 1.1, -.36, .55, 1.25, .36, jacket); box(bike, -.2, 1.45, -.15, .15, 1.75, .15, helm);
     box(bike, -.25, .4, -.28, .25, .85, -.18, hex('#2b2f36')); box(bike, -.25, .4, .18, .25, .85, .28, hex('#2b2f36')); box(bike, .1, 1.55, -.14, .17, 1.68, .14, hex('#26323d'));
+    const hs = L.helmetStyle ?? 1, ss = L.suitStyle || 0, bs = L.bikeStyle || 0;
+    if (hs === 1) box(bike, -.21, 1.5, -.035, .16, 1.76, .035, trim);
+    if (hs === 2) for (const z of [-.08, .08]) box(bike, -.21, 1.5, z - .025, .16, 1.76, z + .025, trim);
+    if (hs === 3) box(bike, -.21, 1.44, 0, .16, 1.76, .16, trim);
+    if (ss === 1) box(bike, -.46, .9, -.04, -.44, 1.45, .04, trim);
+    if (ss === 2) box(bike, -.46, 1.12, -.21, .16, 1.22, .21, trim);
+    if (ss === 3) for (const z of [-1, 1]) box(bike, -.46, 1.24, z > 0 ? .02 : -.17, -.44, 1.31, z > 0 ? .17 : -.02, trim);
+    if (bs === 1) box(bike, -.6, .72, -.04, .75, .735, .04, trim);
+    if (bs === 2) for (const z of [-.09, .09]) box(bike, -.6, .72, z - .025, .75, .735, z + .025, trim);
+    if (bs === 3) for (const z of [-1, 1]) { box(bike, -.8, .36, z > 0 ? .17 : -.36, -.3, .7, z > 0 ? .36 : -.17, hex(KR.mix(L.bike, '#000000', .45))); box(bike, -.81, .7, z > 0 ? .16 : -.37, -.29, .75, z > 0 ? .37 : -.16, trim); }
+    if (models.bike) { gl.deleteVertexArray(models.bike.vao); gl.deleteBuffer(models.bike.vb); gl.deleteBuffer(models.bike.ib); }
     models.bike = upload(bike);
-    const car = mesh(), glass = hex('#26323d'), lamp = hex('#fffbe0'), tail = hex('#e0242b');
+  };
+  const buildModels = () => {
+    const car = mesh(), tyre = hex('#0d0e10'), glass = hex('#26323d'), lamp = hex('#fffbe0'), tail = hex('#e0242b');
     box(car, -2.2, .25, -.9, 2.2, 1.0, .9, [1, 1, 1]); box(car, -1.2, 1.0, -.82, .9, 1.5, .82, glass);
     box(car, 2.18, .55, -.8, 2.24, .75, -.5, lamp); box(car, 2.18, .55, .5, 2.24, .75, .8, lamp); box(car, -2.24, .6, -.8, -2.18, .78, -.5, tail); box(car, -2.24, .6, .5, -2.18, .78, .8, tail);
     for (const [x, z] of [[1.4, -.92], [1.4, .78], [-1.4, -.92], [-1.4, .78]]) box(car, x - .35, 0, z, x + .35, .65, z + .14, tyre);
@@ -143,7 +159,7 @@ KR.city = (() => {
     const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW);
     [3, 3, 3, 3].forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 48, i * 12); });
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW);
-    gl.bindVertexArray(null); return { vao, count: m.i.length, verts: m.n };
+    gl.bindVertexArray(null); return { vao, vb, ib, count: m.i.length, verts: m.n };
   };
 
   // ---------- shaders ----------
@@ -215,9 +231,9 @@ KR.city = (() => {
     for (const r of roads) if (r.c <= 1) for (let i = 1; i < r.p.length; i++) { const [d] = segDist(tx, tn, r.p[i - 1], r.p[i]); if (d < bd && (r.name === 'Mannerheimintie' || !best)) { bd = d; best = [r.p[i - 1], r.p[i]]; } }
     const [a, b] = best; return { x: (a[0] + b[0]) / 2, n: (a[1] + b[1]) / 2, h: Math.atan2(b[1] - a[1], b[0] - a[0]) };
   };
-  const start = () => {
-    const s = spawnAt();
-    S = { x: s.x, n: s.n, h: s.h, v: 0, lean: 0, cam: null, cars: [], bumps: 0, splash: 0, t: 0, msg: '', msgT: 0, street: '', shake: 0, last: s, km: 0 };
+  const start = look => {
+    const s = spawnAt(); setLook(look || KR.PLAYER_LOOK);
+    S = { x: s.x, n: s.n, h: s.h, v: 0, lean: 0, cam: null, cars: [], bumps: 0, splash: 0, t: 0, msg: '', msgT: 0, street: '', shake: 0, last: s, km: 0, top: 0 };
     for (let i = 0; i < 70; i++) spawnCar(true);
   };
   const CARC = ['#c8402f', '#2f6fb0', '#d8d8d2', '#3e7d57', '#e0a526', '#5a5f6b', '#1d1f24', '#8a3b8f'].map(hex);
@@ -258,7 +274,7 @@ KR.city = (() => {
         }
       });
     }
-    s.km += Math.abs(s.v) * dt / 1000;
+    s.km += Math.abs(s.v) * dt / 1000; s.top = Math.max(s.top, Math.abs(s.v));
     if (s.x < 0 || s.n < 0 || s.x > D.w || s.n > D.h) { s.x = clamp(s.x, 0, D.w); s.n = clamp(s.n, 0, D.h); s.v *= .5; say('Edge of the map'); }
     if (groundAt(s.x, s.n) === 0 || groundAt(s.x, s.n) === 3) { s.splash++; say('Splash! Back on the street.', 3); s.x = s.last.x; s.n = s.last.n; s.h = s.last.h; s.v = 0; }
     // street name and last safe point

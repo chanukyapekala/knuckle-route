@@ -24,3 +24,21 @@ li i { font-style: normal; background: #fff; color: var(--blue); border-radius: 
 li strong { font-size: 27px; display: block; line-height: 1.05; } small { font-size: 18px; color: #dbe8fb; } li button:disabled small { color: #a9c1e2; } em { font-style: normal; white-space: nowrap; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 22px; } dt { color: var(--yellow); white-space: nowrap; } .sign p { margin-top: 14px; color: #dbe8fb; }
 @media (max-height: 640px) { h1 { font-size: 64px; } .gantry { padding: 22px 40px; } h2 { font-size: 34px; margin-bottom: 8px; } #ui { gap: 14px; padding: 12px; } li button { padding: 6px 14px; } }
+/* Rider profiles: preview, look editor, rider list, drive history */
+canvas.preview { position: static; inset: auto; margin: 0; width: 180px; height: 220px; background: rgba(0, 0, 0, .2); border-radius: 10px; }
+.rider { display: grid; grid-template-columns: 180px 1fr; gap: 26px; align-items: start; }
+.looks h3 { font-size: 19px; color: var(--yellow); margin: 12px 0 6px; }
+.looks label { display: flex; align-items: center; gap: 14px; color: var(--yellow); }
+.looks input { font: inherit; font-size: 24px; flex: 1; min-width: 0; padding: 6px 12px; border-radius: 8px; border: 2px solid #fff; background: #fff; color: var(--ink); }
+.looks input:focus { outline: 4px solid var(--yellow); outline-offset: 2px; }
+.pick { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 7px; }
+.pick .sw { width: 34px; height: 34px; padding: 0; border-radius: 50%; }
+.pick .sw.sel { border-color: #fff; box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 6px #fff; }
+.pick .ds { font-size: 17px; padding: 5px 12px; }
+.pick .ds.sel { background: var(--yellow); color: var(--ink); border-color: var(--ink); }
+li i.chip { background: none; display: flex; gap: 5px; justify-content: center; padding: 0; }
+i.chip b { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; }
+ol.log li { display: grid; grid-template-columns: 104px 1fr auto; gap: 16px; align-items: center; padding: 8px 18px; background: var(--deep); border: 2px solid rgba(255, 255, 255, .25); border-radius: 8px; }
+ol.log li i { font-size: 16px; line-height: 1.15; } ol.log strong { font-size: 24px; }
+@media (max-width: 620px) { .rider { grid-template-columns: 1fr; justify-items: center; } ol.log li { grid-template-columns: 1fr; gap: 4px; } }
+@media (max-height: 640px) { canvas.preview { width: 140px; height: 171px; } .rider { grid-template-columns: 140px 1fr; } .looks h3 { margin: 6px 0 4px; } .pick .sw { width: 28px; height: 28px; } }
