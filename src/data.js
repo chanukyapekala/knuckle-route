@@ -56,7 +56,20 @@ KR.RIVALS = [
   { name: 'Tar Pit Pete',  jacket: '#2b2b2f', helmet: '#8c8f96', bike: '#4a4b52', skill: .91,  aggr: .9 },
   { name: 'Old Kettle',    jacket: '#8a8f7a', helmet: '#b5522b', bike: '#7c7f6a', skill: .89,  aggr: .3 },
 ];
-KR.PLAYER_LOOK = { jacket: '#d8232a', helmet: '#ffffff', bike: '#0b57b5' };
+// The look a new rider starts with. Rivals leave the style fields out: stripe helmet in the suit colour, plain suit, plain bike.
+KR.PLAYER_LOOK = { jacket: '#d8232a', helmet: '#ffffff', bike: '#0b57b5', trim: '#d8232a', helmetStyle: 1, suitStyle: 0, bikeStyle: 0 };
+// Rider profiles pick from these. Each colour is [hex, name]; the names label the swatches.
+KR.LOOKS = {
+  helmet: [['#ffffff', 'White'], ['#16181d', 'Black'], ['#d8232a', 'Red'], ['#ffc81e', 'Signal yellow'], ['#0b57b5', 'Blue'], ['#2f7d4f', 'Spruce'], ['#f06aa7', 'Pink'], ['#9aa0a8', 'Silver'], ['#ff7a1a', 'Orange'], ['#7fd6ff', 'Ice']],
+  jacket: [['#d8232a', 'Red'], ['#1b1d22', 'Black'], ['#e9e9ee', 'White'], ['#ffd21f', 'Yellow'], ['#1f3d7a', 'Navy'], ['#2f7d4f', 'Spruce'], ['#6b3fa0', 'Purple'], ['#e8671c', 'Orange'], ['#a57d4f', 'Tan'], ['#1f8f8f', 'Teal']],
+  bike:   [['#0b57b5', 'Blue'], ['#c8202a', 'Red'], ['#16181d', 'Black'], ['#eef0f2', 'White'], ['#f2c230', 'Yellow'], ['#3a9a3a', 'Green'], ['#ff6a00', 'Orange'], ['#5b3fd1', 'Violet'], ['#a7adb5', 'Silver'], ['#1a8c8c', 'Teal']],
+  trim:   [['#ffffff', 'White'], ['#16181d', 'Black'], ['#d8232a', 'Red'], ['#ffc81e', 'Yellow'], ['#2f7bff', 'Blue'], ['#5fd35f', 'Green'], ['#f06aa7', 'Pink'], ['#ff7a1a', 'Orange'], ['#c0c6ce', 'Silver'], ['#4dd0e1', 'Cyan']],
+  helmetStyle: ['Plain', 'Stripe', 'Twin stripes', 'Split'],
+  suitStyle: ['Plain', 'Spine stripe', 'Chest band', 'Chevron'],
+  bikeStyle: ['Plain', 'Stripe', 'Twin stripes', 'Panniers'],
+};
+KR.MAX_RIDERS = 8;
+KR.HISTORY_MAX = 200; // drives kept per rider; the totals on the rider page count every drive
 KR.PATROL_LOOK = { jacket: '#123a7a', helmet: '#ffffff', bike: '#f2f4f7' };
 
 KR.WEAPONS = {

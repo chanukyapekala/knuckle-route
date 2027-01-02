@@ -18,7 +18,11 @@ Double-click `index.html`, or `dist/knuckle-route.html` (the same game in one fi
 | M | Sound on or off |
 
 A standard gamepad works too. Finish in the top 4 to open the next road.
-Progress is saved in the browser. `index.html` and the `dist` file may keep separate saves.
+## Riders
+
+Pick **Rider** on the title screen to make up to eight riders, for example one per person at home. Each rider has their own name, helmet, suit and bike (colours, designs and a trim colour), plus their own cash, upgrades and open roads. They also keep a history of their drives: every finished or wrecked race with place, time, takedowns, top speed and cash, and every free ride with distance, time and top speed. The rider page shows the totals, and the road list shows each rider's best place and time.
+
+Progress is saved in the browser. `index.html` and the `dist` file may keep separate saves. A save from before riders existed becomes the first rider.
 
 ## Develop
 

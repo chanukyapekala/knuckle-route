@@ -13,11 +13,11 @@
   KR.startRace = (idx, save, demo) => {
     const st = KR.STAGES[idx], up = save.up, track = KR.buildTrack(st), season = 1 + (save.season - 1) * .05;
     const riders = KR.RIVALS.map((r, i) => mkRider({ look: r, name: r.name, skill: r.skill, aggr: r.aggr, z: PZ + 2600 - i * 260 + 200, x: i % 2 ? .45 : -.05, hp: r.hp || 100, max: r.hp || 100, weapon: r.weapon || null, uses: 99 }));
-    const player = mkRider({ look: KR.PLAYER_LOOK, name: 'You', isPlayer: true, z: PZ, x: .2, skill: 1, aggr: 0, bike: 100, nerve: .3, boost: 0, y: 0, vy: 0 });
+    const player = mkRider({ look: save.look || KR.PLAYER_LOOK, name: 'You', isPlayer: true, z: PZ, x: .2, skill: 1, aggr: 0, bike: 100, nerve: .3, boost: 0, y: 0, vy: 0 });
     KR.G = {
       idx, st, track, riders: [player, ...riders], player, cars: [], fx: [], texts: [], demo: !!demo, t: 0, countdown: demo ? 0 : 3.6, state: 'race', shake: 0, sky: 0, spin: 0,
       vmax: 10200 + up.engine * 620, acc: 4200 + up.engine * 420, gripK: st.grip * (1 + up.tyres * .11), frameK: 1 - up.frame * .15, armourK: 1 - up.armour * .13,
-      pace: st.pace * season, kos: 0, patrolT: 14, patrol: null, hold: 0, dropped: new Set(), endT: 0, place: 10,
+      pace: st.pace * season, kos: 0, patrolT: 14, patrol: null, hold: 0, dropped: new Set(), endT: 0, place: 10, top: 0,
     };
     KR.sprites.build(st); KR.onStage && KR.onStage(st);
     player.y = ground(player.z);
@@ -86,7 +86,7 @@
     if (thr && p.v < vmax && grounded) p.v += (G.acc * (p.boost ? 2 : 1)) * thr * (1 - .82 * (p.v / vmax) ** 2) * DT; else p.v -= (p.v > vmax ? 2600 : 1700) * DT;
     if (p.brake) p.v -= 9500 * inp.brake * DT;
     if (off && grounded && p.v > 3600) p.v -= 7000 * DT * (G.st.water ? 1.4 : 1);
-    p.v = Math.max(0, p.v);
+    p.v = Math.max(0, p.v); if (going) G.top = Math.max(G.top, p.v);
     p.steer = lerp(p.steer || 0, going ? inp.steer : 0, .16);
     const s = segAt(p.z), air = grounded ? 1 : .15;
     if (p.slip > 0) p.slip -= DT;

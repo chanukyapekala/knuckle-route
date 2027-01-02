@@ -149,9 +149,13 @@ KR.sprites = (() => {
   }
   const bikeBody = (g, L, o) => {
     rr(g, '#121418', -6, -36, 12, 36, 5); g.fillStyle = '#2b2f36'; g.fillRect(-2, -34, 4, 32);
+    if (L.bikeStyle === 3) for (const s of [-1, 1]) { rr(g, KR.mix(L.bike, '#000000', .45), s > 0 ? 11 : -27, -56, 16, 22, 4); rr(g, L.trim || '#ffffff', s > 0 ? 11 : -27, -56, 16, 4, 2); }
     for (const s of [-1, 1]) { line(g, '#4b5059', 3, [[s * 8, -16], [s * 7, -40]]); line(g, '#b9bec7', 5, [[s * 12, -20], [s * 13, -34]]); g.fillStyle = '#1b1d22'; g.beginPath(); g.arc(s * 12, -19, 2, 0, 7); g.fill(); }
     poly(g, KR.mix(L.bike, '#000000', .3), [[-15, -44], [15, -44], [11, -62], [-11, -62]]);
     poly(g, L.bike, [[-9, -36], [9, -36], [13, -52], [-13, -52]]);
+    const bs = L.bikeStyle || 0, T = L.trim || '#ffffff';
+    if (bs === 1) poly(g, T, [[-2, -36], [2, -36], [2.6, -62], [-2.6, -62]]);
+    if (bs === 2) for (const s of [-1, 1]) poly(g, T, [[s * 3.5, -36], [s * 6, -36], [s * 7.4, -62], [s * 4.4, -62]]);
     rr(g, o.brake ? '#ff5148' : '#b3161c', -6, -46, 12, 4, 2); g.fillStyle = '#eee'; g.fillRect(-4, -34, 8, 5);
     line(g, '#2b2f36', 3, [[-25, -63], [25, -63]]);
     for (const s of [-1, 1]) { line(g, '#2b2f36', 2, [[s * 20, -63], [s * 25, -73]]); rr(g, '#3b4049', s * 26 - 5, -77, 10, 6, 2); }
@@ -170,6 +174,10 @@ KR.sprites = (() => {
     }
     poly(g, J, [[-10 + bl * .2, -47], [10 + bl * .2, -47], [16 + bl, -80], [8 + bl, -86], [-8 + bl, -86], [-16 + bl, -80]]);
     poly(g, D, [[-10 + bl * .2, -47], [10 + bl * .2, -47], [11 + bl * .3, -52], [-11 + bl * .3, -52]]);
+    const ss = L.suitStyle || 0, T = L.trim || J, ox = y => bl * (.2 + .8 * Math.min(1, (-47 - y) / 33)), hw = y => 10 + 6 * Math.min(1, (-47 - y) / 33);
+    if (ss === 1) poly(g, T, [[-2.5 + ox(-52), -52], [2.5 + ox(-52), -52], [2.5 + bl, -86], [-2.5 + bl, -86]]);
+    if (ss === 2) poly(g, T, [[-hw(-59) + ox(-59), -59], [hw(-59) + ox(-59), -59], [hw(-65) + ox(-65), -65], [-hw(-65) + ox(-65), -65]]);
+    if (ss === 3) line(g, T, 4, [[-11 + ox(-77), -77], [ox(-64), -64], [11 + ox(-77), -77]]);
     g.fillStyle = L.helmet; g.globalAlpha = .9; g.fillRect(-9 + bl * .7, -72, 18, 3); g.globalAlpha = 1;
     for (const sd of [-1, 1]) {
       const sx = sd * 14 + bl, sy = -79;
@@ -180,8 +188,10 @@ KR.sprites = (() => {
         g.fillStyle = '#1b1d22'; g.beginPath(); g.arc(hx, hy, 5.5, 0, 7); g.fill();
       } else { line(g, J, 8, [[sx, sy], [sd * 25 + bl * .6, -72], [sd * 21, -63]]); g.fillStyle = '#1b1d22'; g.beginPath(); g.arc(sd * 21, -63, 4, 0, 7); g.fill(); if (o.weapon && sd === 1) weapon(g, o.weapon, 21, -63, .6, -1.9); }
     }
-    g.fillStyle = L.helmet; g.beginPath(); g.ellipse(bl * 1.25, -94, 9.5, 11, 0, 0, 7); g.fill();
-    g.fillStyle = J; g.fillRect(bl * 1.25 - 2, -105, 4, 17); g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(bl * 1.25 + 4, -92, 5, 9, 0, 0, 7); g.fill();
+    const hx = bl * 1.25, hs = L.helmetStyle ?? 1;
+    g.fillStyle = L.helmet; g.beginPath(); g.ellipse(hx, -94, 9.5, 11, 0, 0, 7); g.fill();
+    if (hs) { g.save(); g.clip(); g.fillStyle = T; if (hs === 1) g.fillRect(hx - 2, -105, 4, 17); else if (hs === 2) { g.fillRect(hx - 5.5, -105, 2.5, 17); g.fillRect(hx + 3, -105, 2.5, 17); } else g.fillRect(hx, -106, 11, 24); g.restore(); }
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(bl * 1.25 + 4, -92, 5, 9, 0, 0, 7); g.fill();
     g.restore();
   };
   const fallen = (g, x, y, s, L, t) => { // bike on its side, rider tumbling ahead
